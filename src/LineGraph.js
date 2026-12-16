@@ -44,13 +44,8 @@ const options = {
 
 function LineGraph({
   onStockRowClick: symbol, setChartTitle, timeLineButtonActiveClick: range,
-  setActiveButton,
 }) {
   const [result, setResult] = useState(null);
-
-  useEffect(() => {
-    setActiveButton(symbol ? 2 : 0);
-  }, [symbol, setActiveButton]);
 
   const selectedRange = range || 'D';
   const showStock = Boolean(symbol);
