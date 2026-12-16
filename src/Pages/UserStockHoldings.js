@@ -89,8 +89,8 @@ function UserStockHoldings() {
                                     <td>{index + 1}</td>
                                     <td>{holdings.name}</td>
                                     <td>{holdings.shares}</td>
-                                    <td>{Number(holdings.info.c).toFixed(2)}</td>
-                                    <td> ${Number(holdings.shares*holdings.info.c).toFixed(2)} </td>
+                                    <td>{Number.isFinite(holdings.info.c) ? holdings.info.c.toFixed(2) : 'Unavailable'}</td>
+                                    <td>{Number.isFinite(holdings.info.c) ? `${(holdings.shares * holdings.info.c).toFixed(2)}` : 'Unavailable'}</td>
                                 </tr>
                                 ))
                             ) : (
