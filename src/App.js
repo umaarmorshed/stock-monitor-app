@@ -11,7 +11,6 @@ function App() {
   const [showLoginPage, setShowLoginPage] = useState(false);
   const [loggedIn, setloggedIn] = useState(false);      // logged in flag
 
-  const [graphData, setGraphData] = useState([]);
   const [onStockRowClick, setOnStockRowClick] = useState(false);
   const [timeLineButtonActiveClick, setTimeLineButtonActiveClick] = useState("");
   const [TotalHoldingsValue, setTotalHoldingsValue] = useState(0.0);   // Initialize with 0.0
@@ -60,7 +59,6 @@ function App() {
       <div className='app_body'>
         <div className='app_container'>
           <NewsFeed 
-            graphData={graphData} 
             onStockRowClick={onStockRowClick} 
             setTimeLineButtonActiveClick={setTimeLineButtonActiveClick}
             timeLineButtonActiveClick={timeLineButtonActiveClick}
@@ -69,8 +67,10 @@ function App() {
           />
           <Stats 
             onLoggedIn={loggedIn} 
-            onSetGraphData={setGraphData} 
-            OnSetOnStockRowClick={setOnStockRowClick}
+            OnSetOnStockRowClick={symbol => {
+              setOnStockRowClick(symbol);
+              setTimeLineButtonActiveClick('D');
+            }}
             setTotalHoldingsValue={setTotalHoldingsValue}
             setTotalPurchasePrice={setTotalPurchasePrice}
             setHoldingsData={setHoldingsData}
