@@ -49,7 +49,7 @@ function NewsFeed(props) {
               )}
               {/* +/-Profit/Loss in $ +/-(Profit/Loss in %) Today*/}
               {/* <p className="protfit_loss_percentage" style={{ color: isPositive ? '#5AC53B' : 'red' }}> {Number(OverallProfitOrLoss).toFixed(2)}%</p> */}
-              {!isNaN(OverallProfitOrLoss) && (
+              {TotalHoldingsValue > 0 && Number.isFinite(OverallProfitOrLoss) && (
                 <p className="profit_loss_percentage" style={{ color: isPositive ? '#5AC53B' : 'red' }}>
                   {Number(OverallProfitOrLoss).toFixed(2)}%   <span style={{ color: '#ffffff' }}>Today</span>
                 </p>
@@ -58,11 +58,9 @@ function NewsFeed(props) {
 
             <div className='newsfeed_chart'>
               <LineGraph 
-                lineChartData={props.graphData} 
                 onStockRowClick={onStockRowClick} 
                 setChartTitle={setChartTitle}
                 timeLineButtonActiveClick={timeLineButtonActiveClick}
-                setTimeLineButtonActiveClick={setTimeLineButtonActiveClick}
                 setActiveButton={setActiveButton}
               />
               <TimeLine 
