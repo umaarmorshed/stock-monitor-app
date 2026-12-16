@@ -15,7 +15,7 @@ function NewsFeed(props) {
   const { TotalPurchasePrice } = props;
 
   const [chartTitle, setChartTitle] = useState("");   // initialise with empty string
-  const [activeButton, setActiveButton] = useState(0);
+  const activeButton = onStockRowClick ? ['1', 'D', 'W', 'M', 'Y'].indexOf(timeLineButtonActiveClick) + 1 : 0;
 
   const OverallProfitOrLoss = ((TotalHoldingsValue - TotalPurchasePrice)/ TotalPurchasePrice) * 100;
   const isPositive = OverallProfitOrLoss >= 0;
@@ -61,13 +61,11 @@ function NewsFeed(props) {
                 onStockRowClick={onStockRowClick} 
                 setChartTitle={setChartTitle}
                 timeLineButtonActiveClick={timeLineButtonActiveClick}
-                setActiveButton={setActiveButton}
               />
               <TimeLine 
                 chartTitle={chartTitle} 
                 setTimeLineButtonActiveClick={setTimeLineButtonActiveClick}
                 activeButton={activeButton}
-                setActiveButton={setActiveButton}
               />
             </div>
           </div>
