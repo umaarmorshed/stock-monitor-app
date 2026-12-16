@@ -6,12 +6,10 @@ function TimeLine(props) {
   const { chartTitle } = props;
   const { setTimeLineButtonActiveClick } = props;
   const { activeButton } = props;
-  const { setActiveButton } = props;
 
   const ranges = ['1', 'D', 'W', 'M', 'Y'];
   const handleButtonClick = index => {
     setTimeLineButtonActiveClick(ranges[index - 1]);
-    setActiveButton(index);
   };
 
   return (
