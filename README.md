@@ -1,12 +1,18 @@
-# Getting Started with Create React App
+# Stock Monitor
 
 ## Market data
 
+Select **Try the AAPL demo** on the dashboard to preview historical prices with Twelve Data’s public demo key. To use the rest of the watchlist and value your holdings, connect your own key.
+
 Choose the free Basic plan at [Twelve Data](https://twelvedata.com/pricing), then paste your personal API key into **Twelve Data API key** in the app and select **Connect**. The key is stored in the current browser tab session. This setup is for personal use. The free plan does not cover serving market data from a shared account to public visitors.
 
-Select a ticker to open its price chart. **1m** shows the latest minute bars and refreshes once per minute. **1D** uses five-minute bars, and **1W**, **1M**, and **1Y** use daily closes across approximately 5, 22, and 252 trading sessions. Data follows the provider's coverage and market hours. The free tier allows eight credits per minute, so the 12-symbol watchlist loads in two batches.
+Select a ticker to open its price chart. **1m** shows the latest minute bars and refreshes once per minute. **1D** uses five-minute bars, and **1W**, **1M**, and **1Y** use daily closes across approximately 5, 22, and 252 trading sessions. Data follows the provider's coverage and market hours. The free tier allows eight credits per minute. The watchlist uses up to six credits per minute, leaving room for chart requests.
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+
+## Render deployment
+
+Use Node 22 as specified in `package.json`, and run `npm run build` to produce the `build` directory for a static site. If the existing Render service sets `NODE_VERSION` to 14.17.0, remove that override or update it to a Node 22 release.
 
 ## Available Scripts
 
