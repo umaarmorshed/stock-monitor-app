@@ -1,20 +1,10 @@
 import './StatsRow.css'
 import Swal from 'sweetalert2';
 import StockSVG from './stock.svg'
-import axios from 'axios';
 import { db } from './firebase_db';
 import firebase from 'firebase/compat/app';
 import 'firebase/compat/auth';
 import 'firebase/compat/firestore';
-import { useEffect, useRef, useState } from 'react';
-
-const token = "cgrime9r01qs9ra1td0gcgrime9r01qs9ra1td10";
-const base_url = "https://finnhub.io/api/v1";
-
-const currentDate = new Date();
-const currentTimestamp = Math.floor(currentDate.getTime() / 1000);
-const januaryFirst = new Date(currentDate.getFullYear(), 0, 1);
-const januaryFirstTimestamp = Math.floor(januaryFirst.getTime() / 1000);
 
 const options = {
   weekday: 'short',
@@ -532,58 +522,18 @@ function StatsRow(props) {
     onBuyGetMyStock();
   }
 
-  // API Call for stock candles i.e historical data (1Y (Each Day), Monthly, Weekly, Per minute (Live))
-  const getHistoricalStockData = async (stock, resolution) => {
-    const url = `${base_url}/stock/candle?symbol=${stock}&resolution=${resolution}&from=${januaryFirstTimestamp}&to=${currentTimestamp}&token=${token}`;   // resolution for daily intervalled candles and time from janurary first to current
-    console.log(url);
-    return axios
-      .get(url)
-      .catch((error) => {
-        console.error("Error", error.message);
-      });
-  };
-  
-
-  // Handles Sending graph data to linechart from statrow
-  const getGraphData = async (resolution) => {
-    
-    let tempData = [];
-    try {
-      const res = await getHistoricalStockData(props.name, resolution);
-      // console.log(res);
-      tempData.push({
-        name: props.name,
-        data: res
-      });
-      
-      console.log(`In getGraphData statsRow: ${tempData[0].name}`);
-      props.onSetGraphData(tempData);   // pass to graphData i.e stock name to newsfeed 
-      
-      // needs to change each time to trigger useEffect of linechart
-      OnSetOnStockRowClick(props.name);    // props function redirects to linechart 
-    } 
-    catch(err) {
-      console.error(err);
-    }
-  }
-  async function handleRowClick() {
-    /* Had to comment this line out as graphData -> (getHistoricalStockData()) resulted in error
-    as finnhub has made stock candle data PREMIUM */
-    // getGraphData('D');   // API Call to fetch stock candle data by Resolution:Day 
-  }
-
   return (
     <div className="row">
         <div className='buy_button_container'>
           {!props.shares &&
-            <button id='buy_button' className='button-37' onClick={buyStock}>Buy</button>
+            <button id='buy_button' className='button-37' disabled={!Number.isFinite(props.price)} onClick={buyStock}>Buy</button>
           }
           {props.shares > 0 &&
-            <button id='sell_button' className='button-37' onClick={sellStock}>Sell</button>
+            <button id='sell_button' className='button-37' disabled={!Number.isFinite(props.price)} onClick={sellStock}>Sell</button>
           }
         </div>
-        <div className="row_intro" onClick={handleRowClick}>
-            <h1>{props.name}</h1>
+        <div className="row_intro" >
+            <h1><button type="button" className="stock-chart-button" onClick={() => OnSetOnStockRowClick(props.name)}>{props.name}</button></h1>
             <p>{props.shares && 
               (props.shares + " Shares")
             }</p>
@@ -592,8 +542,8 @@ function StatsRow(props) {
             <img src={StockSVG} height={16}/>
         </div>
         <div className="row_numbers">
-            <p className="row_price">{Number(props.price).toFixed(2)}</p>
-            <p className="row_percentage" style={{ color: isPositive ? '#5AC53B' : 'red' }}> {Number(percentage).toFixed(2)}%</p>
+            <p className="row_price">{Number.isFinite(props.price) ? `${props.price.toFixed(2)}` : 'Unavailable'}</p>
+            <p className="row_percentage" style={{ color: isPositive ? '#5AC53B' : 'red' }}> {Number.isFinite(props.price) && Number.isFinite(percentage) ? `${percentage.toFixed(2)}%` : '—'}</p>
         </div>
     </div>
   )
