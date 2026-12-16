@@ -2,7 +2,7 @@
 
 ## Market data
 
-Choose the free Basic plan at [Twelve Data](https://twelvedata.com/pricing), then paste your personal API key into **Twelve Data API key** in the app and select **Connect**. The key is stored in the current browser tab session. Each user supplies their own key.
+Choose the free Basic plan at [Twelve Data](https://twelvedata.com/pricing), then paste your personal API key into **Twelve Data API key** in the app and select **Connect**. The key is stored in the current browser tab session. This setup is for personal use. The free plan does not cover serving market data from a shared account to public visitors.
 
 Select a ticker to open its price chart. **1m** shows the latest minute bars and refreshes once per minute. **1D** uses five-minute bars, and **1W**, **1M**, and **1Y** use daily closes across approximately 5, 22, and 252 trading sessions. Data follows the provider's coverage and market hours. The free tier allows eight credits per minute, so the 12-symbol watchlist loads in two batches.
 
