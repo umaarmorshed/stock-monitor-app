@@ -1,37 +1,37 @@
-.stats {
-    flex: 0.3;
-    display: flex;
-    flex-direction: column;
-    padding: 0px 30px 30px 30px;
-    color: white;
+.stats { min-width: 0; scroll-margin-top: 16px; }
+.stats_container { border: 1px solid var(--line); background: var(--panel); border-radius: 18px; overflow: hidden; }
+.stats_header { padding: 14px 15px 8px; }
+.stats_header h2 { margin: 0; font-size: 1.05rem; }
+.stats_lists { border-top: 1px solid var(--line); }
+.stats_content > p, .stats_container > p { margin: 10px 15px; }
+.sidebar-note { color: var(--muted); font-size: .85rem; }
+.market-key-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 4px 15px 12px; }
+.market-key-form label, .market-key-form a { grid-column: 1 / -1; font-size: .8rem; }
+.market-key-form a { color: var(--accent); }
+.market-key-form input, .market-key-form button, .stock-trade-button {
+  min-width: 0;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #0d1823;
+  color: var(--text);
 }
-
-.stats_container {
-    flex-direction: column;
-    flex: 1;
-    background-color: #1e2023;
-    border-radius: 5px;
-    border: 1px solid #42494d;
+.stats .portfolio-stock-row { height: auto; gap: 8px; padding: 3px 12px; background: transparent; }
+.stock-chart-button {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 7px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  color: var(--text);
+  background: transparent;
+  text-align: left;
 }
-
-.stats__content {
-    font-size: 13px;
-}
-
-.stats_header {
-    display: flex;
-    font-size: 16px;
-    align-items: center;
-    justify-content: space-between;
-    border-bottom: 1px solid #42494d;
-    padding: 20px 20px 10px 20px;
-    font-weight: 500;
-}
-
-.stats_header p {
-    cursor: pointer;
-}
-
-.stats_lists {
-    border-top: 1px solid #42494d;
-}
+.stock-chart-button:hover, .stock-chart-button[aria-pressed="true"] { background: #17342f; border-color: #386558; }
+.stock-price { text-align: right; }
+.stock-chart-button small { display: block; font-size: .75rem; margin-top: 2px; }
+.stock-symbol small { color: var(--muted); }

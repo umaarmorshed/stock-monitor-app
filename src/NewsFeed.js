@@ -1,105 +1,56 @@
-import React from 'react'
-import './NewsFeed.css'
-import LineGraph from './LineGraph'
-import TimeLine from './TimeLine'
-import { useState } from 'react'
-import { Chip } from '@material-ui/core'
-import { Avatar } from '@material-ui/core'
+import React from 'react';
+import './NewsFeed.css';
+import LineGraph from './LineGraph';
+import TimeLine from './TimeLine';
 
-function NewsFeed(props) {
+const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 
-  const { onStockRowClick } = props;
-  const { setTimeLineButtonActiveClick } = props;
-  const { timeLineButtonActiveClick } = props;
-  const { TotalHoldingsValue } = props;
-  const { TotalPurchasePrice } = props;
-
-  const [chartTitle, setChartTitle] = useState("");   // initialise with empty string
-  const activeButton = onStockRowClick ? ['1', 'D', 'W', 'M', 'Y'].indexOf(timeLineButtonActiveClick) + 1 : 0;
-
-  const OverallProfitOrLoss = ((TotalHoldingsValue - TotalPurchasePrice)/ TotalPurchasePrice) * 100;
-  const isPositive = OverallProfitOrLoss >= 0;
-
-  const popularTopics = [
-    "Technology",
-    "Top Movies",
-    "Upcoming Earnings",
-    "Crypto",
-    "Cannabis",
-    "Healthcare Supplies",
-    "Index ETFs",
-    "China",
-    "Pharma",
-  ];
-
-  const handleClick = () => {
-    console.log('clicked');
-    // console.log(props.graphData);
-  };
+function NewsFeed({
+  loggedIn, onSignIn, holdings, marketKey, onStockRowClick: symbol, onSelectStock,
+  timeLineButtonActiveClick: range, setTimeLineButtonActiveClick,
+  TotalHoldingsValue: marketValue,
+}) {
+  const hasPositions = loggedIn && holdings.length > 0;
+  const pricedPositions = holdings.filter(stock => Number.isFinite(stock.info.c)).length;
+  const hasValuation = hasPositions && pricedPositions === holdings.length;
 
   return (
-    <div className='newsfeed'>
-        <div className='newsfeed_container'>
-          <div className='newsfeed_chartSection'>
-            <div className='newsfeed_portfolio'>
-              {TotalHoldingsValue !== 0 ? (
-                <h1>${Number(TotalHoldingsValue).toFixed(2)}</h1>
-              ) : (
-                <h1>Total Holdings Value</h1>
-              )}
-              {/* +/-Profit/Loss in $ +/-(Profit/Loss in %) Today*/}
-              {/* <p className="protfit_loss_percentage" style={{ color: isPositive ? '#5AC53B' : 'red' }}> {Number(OverallProfitOrLoss).toFixed(2)}%</p> */}
-              {TotalHoldingsValue > 0 && Number.isFinite(OverallProfitOrLoss) && (
-                <p className="profit_loss_percentage" style={{ color: isPositive ? '#5AC53B' : 'red' }}>
-                  {Number(OverallProfitOrLoss).toFixed(2)}%   <span style={{ color: '#ffffff' }}>Today</span>
-                </p>
-              )}
-            </div>
+    <main className="portfolio-dashboard">
+      <section className="portfolio-hero">
+        <h1>Portfolio overview</h1>
+        {hasPositions ? (
+          <dl className="portfolio-metrics">
+            <div><dt>Holdings value</dt><dd>{hasValuation ? currency.format(marketValue) : 'Pending quotes'}</dd></div>
+            <div><dt>Positions</dt><dd>{holdings.length}</dd></div>
+            <div><dt>Quotes available</dt><dd>{pricedPositions} of {holdings.length}</dd></div>
+          </dl>
+        ) : (
+          <div className="portfolio-intro">
+            <p>{loggedIn ? 'Your portfolio is ready for its first position.' : 'Track your positions, review performance, and explore U.S. stock prices.'}</p>
+            {loggedIn ? <a className="portfolio-action" href="#watchlist">Browse stocks</a> :
+              <button type="button" className="portfolio-action" onClick={onSignIn}>Sign in to view holdings</button>}
+          </div>
+        )}
+      </section>
 
-            <div className='newsfeed_chart'>
-              <LineGraph 
-                onStockRowClick={onStockRowClick} 
-                setChartTitle={setChartTitle}
-                timeLineButtonActiveClick={timeLineButtonActiveClick}
-              />
-              <TimeLine 
-                chartTitle={chartTitle} 
-                setTimeLineButtonActiveClick={setTimeLineButtonActiveClick}
-                activeButton={activeButton}
-              />
-            </div>
+      <section className="history-card" id="price-history">
+        <header className="history-header">
+          <div>
+            <h2>{symbol ? `${symbol} price history` : 'Stock price history'}</h2>
+            {symbol && <p>{!marketKey && symbol === 'AAPL' ? 'Twelve Data demo · USD' : 'USD'}</p>}
           </div>
-          <div className='newsfeed_buying_section'>
-            {/* <h2>Buying Power</h2>
-            <h2>$44.11</h2> */}
-          </div>
-          <div className='newsfeed_market_section'>
-            <div className='newsfeed_market_box'>
-              <p> Markets Open </p>
-              <h1> Trade Away </h1>
-            </div>
-          </div>
-          <div className='newsfeed_popularlists_sections'>
-            <div className="newsfeed_popularlists_intro">
-            <h1>Popular lists</h1>
-            <p>Show More</p>
-          </div>
-          <div className='newsfeed_popularlists_badges'>
-            {popularTopics.map(tag => (
-              <Chip
-                variant="outlined"
-                style={{ borderColor:'#31363a',  color: 'white' }}
-                label={tag} 
-                key={tag}
-                onClick={handleClick}
-                avatar={<Avatar src={`https://avatars.dicebear.com/api/human/${tag}.svg`} />} 
-              />
-            ))}
-          </div>
-          </div>
-        </div>
-    </div>
-  )
+          {symbol && <TimeLine range={range} onChange={setTimeLineButtonActiveClick} />}
+        </header>
+        {symbol ? <LineGraph symbol={symbol} range={range} marketKey={marketKey} /> :
+          <div className="chart-state">
+            <p>Select a stock from the watchlist to see its price history.</p>
+            <button className="portfolio-action secondary" type="button" onClick={() => onSelectStock('AAPL')}>
+              {marketKey ? 'View AAPL' : 'Try the AAPL demo'}
+            </button>
+          </div>}
+      </section>
+    </main>
+  );
 }
 
-export default NewsFeed
+export default NewsFeed;

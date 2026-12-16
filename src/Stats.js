@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import './Stats.css'
-import { getMarketDataKey, getStockQuote, saveMarketDataKey } from './marketData';
+import { getStockQuote } from './marketData';
 import StatsRow from './StatsRow';
 import { db } from './firebase_db';
 import firebase from 'firebase/compat/app';
@@ -10,13 +10,13 @@ import 'firebase/compat/firestore'
 const stocksList = ["AAPL", "MSFT", "TSLA", "META", "BABA", "UBER", "DIS", "SBUX", "AMZN", "NIO", "IBM", "GOOGL"];
 
 function Stats({
-  OnSetOnStockRowClick, setTotalHoldingsValue, setTotalPurchasePrice,
-  setHoldingsData, onLoggedIn,
+  OnSetOnStockRowClick, setTotalHoldingsValue,
+  setHoldingsData, onLoggedIn, marketKey, onConnectMarketData, selectedSymbol,
 }) {
-  const [hasKey] = useState(() => Boolean(getMarketDataKey()));
+  const hasKey = Boolean(marketKey);
   const [keyInput, setKeyInput] = useState('');
   const [quotes, setQuotes] = useState({});
-  const [pending, setPending] = useState(hasKey ? stocksList.length : 0);
+  const [pending, setPending] = useState(0);
   const [quoteError, setQuoteError] = useState('');
   const [stockError, setStockError] = useState('');
   const [holdings, setHoldings] = useState([]);
@@ -25,7 +25,6 @@ function Stats({
     const user = firebase.auth().currentUser;
     if (!onLoggedIn || !user) {
       setHoldings([]);
-      setTotalPurchasePrice(0);
       return;
     }
 
@@ -33,26 +32,28 @@ function Stats({
       const doc = await db.collection('users').doc(user.uid).get();
       if (firebase.auth().currentUser?.uid !== user.uid) return;
       const data = doc.data() || {};
-      setTotalPurchasePrice(data['Total Purchase Price'] || 0);
-      setHoldings(stocksList.filter(name => Array.isArray(data[name])).map(name => ({
+      setHoldings(stocksList.filter(name => Array.isArray(data[name]) && Number(data[name][1]) > 0).map(name => ({
         id: doc.id, name, shares: data[name][1],
       })).sort((a, b) => b.shares - a.shares));
       setStockError('');
     } catch {
       if (firebase.auth().currentUser?.uid === user.uid) setStockError('Could not load your holdings.');
     }
-  }, [onLoggedIn, setTotalPurchasePrice]);
+  }, [onLoggedIn]);
 
   useEffect(() => {
     getMyStocks();
   }, [getMyStocks]);
 
   useEffect(() => {
-    if (!hasKey) return;
+    setQuotes({});
+    setPending(marketKey ? stocksList.length : 0);
+    setQuoteError('');
+    if (!marketKey) return;
     let cancelled = false;
     stocksList.forEach(async symbol => {
       try {
-        const quote = await getStockQuote(symbol);
+        const quote = await getStockQuote(symbol, marketKey);
         if (!cancelled) setQuotes(previous => ({ ...previous, [symbol]: quote }));
       } catch (error) {
         if (!cancelled) setQuoteError(error.message);
@@ -61,7 +62,7 @@ function Stats({
       }
     });
     return () => { cancelled = true; };
-  }, [hasKey]);
+  }, [marketKey]);
 
   useEffect(() => {
     const rows = onLoggedIn ? holdings.map(stock => ({
@@ -76,8 +77,8 @@ function Stats({
   function connect(event) {
     event.preventDefault();
     if (!keyInput.trim()) return;
-    saveMarketDataKey(keyInput);
-    window.location.reload();
+    onConnectMarketData(keyInput.trim());
+    setKeyInput('');
   }
 
   const symbols = [...stocksList].sort((a, b) => (quotes[b]?.c || 0) - (quotes[a]?.c || 0));
@@ -88,6 +89,7 @@ function Stats({
         key={name}
         name={name}
         shares={shares}
+        selected={name === selectedSymbol}
         onBuyGetMyStock={getMyStocks}
         isLoggedIn={onLoggedIn}
         openPrice={quotes[name]?.o}
@@ -98,30 +100,32 @@ function Stats({
   }
 
   return (
-    <div className="stats">
+    <aside className="stats" id="watchlist">
       <div className="stats_container">
-        <div className="stats_header"><p>Stocks</p></div>
+        <div className="stats_header"><h2>Your holdings</h2></div>
         {stockError && <p role="alert">{stockError}</p>}
         <div className="stats_content">
           <div className="stats_rows">
             {onLoggedIn && holdings.map(stock => stockRow(stock.name, stock.shares))}
+            {!holdings.length && <p className="sidebar-note">{onLoggedIn ? 'No positions yet.' : 'Sign in to see your positions.'}</p>}
           </div>
         </div>
-        <div className="stats_header stats_lists"><p>Lists</p></div>
+        <div className="stats_header stats_lists"><h2>Watchlist</h2></div>
         <div className="stats_content">
-          <form className="market-key-form" onSubmit={connect}>
+          <form id="market-data" className="market-key-form" onSubmit={connect}>
             <label htmlFor="market-key">{hasKey ? 'Replace API key' : 'Twelve Data API key'}</label>
             <input id="market-key" type="password" value={keyInput} autoComplete="off"
               onChange={event => setKeyInput(event.target.value)} required />
             <button type="submit">Connect</button>
             {!hasKey && <a href="https://twelvedata.com/pricing" target="_blank" rel="noreferrer">Get a free API key</a>}
           </form>
+          {!hasKey && <p className="sidebar-note">Try AAPL, or connect a free key for all stocks.</p>}
           {pending > 0 && <p role="status">Loading quotes ({pending} remaining)…</p>}
           {quoteError && <p role="alert">{quoteError}</p>}
           <div className="stats_rows">{symbols.map(name => stockRow(name))}</div>
         </div>
       </div>
-    </div>
+    </aside>
   );
 }
 

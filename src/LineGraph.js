@@ -1,105 +1,77 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 import 'chart.js/auto';
-import { Line } from "react-chartjs-2";
-import './LineGraph.css'
+import { Line } from 'react-chartjs-2';
 import { getStockHistory } from './marketData';
 
 const options = {
-  plugins: {
-    legend: {
-        display: false,
-    }
-  },
-  hover: {
-    intersect: false
-  },
-  elements: {
-    line: {
-      tension: 0
-    },
-    point: {
-      radius: 0,
-    },
-  },
-  maintainAspectRatio: true,
-  tooltips: {
-    mode: "index",
-    intersect: false,
-    callbacks: {
-    },
-  },
+  responsive: true,
+  maintainAspectRatio: false,
+  interaction: { intersect: false, mode: 'index' },
+  plugins: { legend: { display: false } },
   scales: {
-    x: { 
-      ticks: {
-        display: false
-      }
-    },
-    y: { 
-      ticks: {
-        display: false
-      }
-    },
+    x: { ticks: { color: '#a7b5c4', maxTicksLimit: 5 }, grid: { display: false } },
+    y: { ticks: { color: '#a7b5c4', maxTicksLimit: 5, callback: value => `$${value}` },
+      grid: { color: '#243443' } },
   },
 };
 
-function LineGraph({
-  onStockRowClick: symbol, setChartTitle, timeLineButtonActiveClick: range,
-}) {
+export default function LineGraph({ symbol, range, marketKey }) {
   const [result, setResult] = useState(null);
-
-  const selectedRange = range || 'D';
-  const showStock = Boolean(symbol);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    setChartTitle(showStock ? symbol : 'Stock Price History');
-  }, [showStock, symbol, setChartTitle]);
-
-  useEffect(() => {
-    if (!showStock) return;
-
-    let cancelled = false;
-    async function refresh() {
+    if (!marketKey && symbol !== 'AAPL') return;
+    let active = true;
+    const update = async () => {
       try {
-        const points = await getStockHistory(symbol, selectedRange);
-        if (!cancelled) setResult({ symbol, range: selectedRange, points });
+        const points = await getStockHistory(symbol, range, marketKey);
+        if (active) setResult({ symbol, range, marketKey, attempt, points });
       } catch (error) {
-        if (!cancelled) setResult({ symbol, range: selectedRange, error: error.message });
+        if (active) setResult({ symbol, range, marketKey, attempt, error: error.message });
       }
-    }
-
-    refresh();
-    const timer = selectedRange === '1' ? setInterval(refresh, 60_000) : null;
+    };
+    update();
+    const timer = range === '1' && marketKey ? setInterval(update, 60_000) : null;
     return () => {
-      cancelled = true;
+      active = false;
       if (timer !== null) clearInterval(timer);
     };
-  }, [showStock, symbol, selectedRange]);
+  }, [symbol, range, marketKey, attempt]);
 
-  if (!showStock) return <p role="status">Select a stock to view its price history.</p>;
-
-  if (result?.symbol !== symbol || result.range !== selectedRange) {
-    return <p role="status">Loading historical prices…</p>;
+  if (!marketKey && symbol !== 'AAPL') {
+    return <div className="chart-state">
+      <p>Connect your free Twelve Data key to view {symbol} history.</p>
+      <a className="portfolio-action secondary" href="#market-data">Set up market data</a>
+    </div>;
   }
-  if (result.error) return <p role="alert">{result.error}</p>;
+  if (result?.symbol !== symbol || result.range !== range || result.marketKey !== marketKey || result.attempt !== attempt) {
+    return <p className="chart-state" role="status">Loading {symbol} prices…</p>;
+  }
+  if (result.error || !result.points.length) {
+    return <div className="chart-state">
+      <p role="status">{result.error || 'No prices were returned for this range.'}</p>
+      <button className="portfolio-action secondary" type="button" onClick={() => setAttempt(value => value + 1)}>Retry</button>
+      {!marketKey && <a href="#market-data">Connect a free key</a>}
+    </div>;
+  }
 
-  const points = result.points;
-  if (!points.length) return <p role="status">No prices are available for this range.</p>;
-
+  const { points } = result;
   return (
-    <Line
-      data={{
-        labels: points.map(point => point.datetime),
-        datasets: [{
-          label: 'USD',
-          borderColor: '#dde26a',
-          borderWidth: 2,
-          pointHoverRadius: 6,
-          data: points.map(point => point.price),
-        }],
-      }}
-      options={options}
-    />
+    <div className="history-canvas">
+      <Line aria-label={`${symbol} historical prices in U.S. dollars`}
+        data={{
+          labels: points.map(point => point.datetime),
+          datasets: [{
+            label: 'Close (USD)',
+            borderColor: '#67dfb6',
+            borderWidth: 2,
+            pointRadius: points.length === 1 ? 4 : 0,
+            pointHoverRadius: 5,
+            data: points.map(point => point.price),
+          }],
+        }}
+        options={options}
+      />
+    </div>
   );
 }
-
-export default LineGraph;

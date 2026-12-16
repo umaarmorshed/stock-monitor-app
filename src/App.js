@@ -1,4 +1,6 @@
-import logo from './logo.svg';
+import firebase from 'firebase/compat/app';
+import 'firebase/compat/auth';
+import { getMarketDataKey, saveMarketDataKey } from './marketData';
 import './App.css';
 import Header from './Header';
 import NewsFeed from './NewsFeed';
@@ -12,15 +14,27 @@ function App() {
   const [loggedIn, setloggedIn] = useState(false);      // logged in flag
 
   const [onStockRowClick, setOnStockRowClick] = useState(false);
-  const [timeLineButtonActiveClick, setTimeLineButtonActiveClick] = useState("");
+  const [timeLineButtonActiveClick, setTimeLineButtonActiveClick] = useState('M');
   const [TotalHoldingsValue, setTotalHoldingsValue] = useState(0.0);   // Initialize with 0.0
-  const [TotalPurchasePrice, setTotalPurchasePrice] = useState(0.0);   // Initialize with 0.0
   const [holdingsData, setHoldingsData] = useState([]);
   
-  useEffect(() => {
-    // this page refreshes everytime it is navigated here
-    console.log(`loggedIn: ${loggedIn}`);
-  }, [loggedIn])
+  const [marketKey, setMarketKey] = useState(getMarketDataKey);
+
+  useEffect(() => firebase.auth().onAuthStateChanged(user => setloggedIn(Boolean(user))), []);
+
+  function connectMarketData(key) {
+    saveMarketDataKey(key);
+    setMarketKey(key);
+  }
+
+  function selectStock(symbol) {
+    if (symbol === onStockRowClick) return;
+    setOnStockRowClick(symbol);
+    setTimeLineButtonActiveClick('M');
+    if (window.matchMedia('(max-width: 800px)').matches) {
+      document.getElementById('price-history')?.scrollIntoView({ block: 'start' });
+    }
+  }
   
 
   function handleShowLoginPage() {
@@ -52,7 +66,6 @@ function App() {
           onShowLoginPage={handleShowLoginPage} 
           onShowLoggedIn={loggedIn} 
           onLoggedOut={handleOnLoggedOut}
-          setTotalHoldingsValue={setTotalHoldingsValue}
           holdingsData={holdingsData}
         /> 
       </div>
@@ -62,17 +75,20 @@ function App() {
             onStockRowClick={onStockRowClick} 
             setTimeLineButtonActiveClick={setTimeLineButtonActiveClick}
             timeLineButtonActiveClick={timeLineButtonActiveClick}
+            loggedIn={loggedIn}
+            onSignIn={handleShowLoginPage}
+            holdings={holdingsData}
+            marketKey={marketKey}
+            onSelectStock={selectStock}
             TotalHoldingsValue={TotalHoldingsValue}
-            TotalPurchasePrice={TotalPurchasePrice}
           />
           <Stats 
             onLoggedIn={loggedIn} 
-            OnSetOnStockRowClick={symbol => {
-              setOnStockRowClick(symbol);
-              setTimeLineButtonActiveClick('D');
-            }}
+            OnSetOnStockRowClick={selectStock}
+            selectedSymbol={onStockRowClick}
+            marketKey={marketKey}
+            onConnectMarketData={connectMarketData}
             setTotalHoldingsValue={setTotalHoldingsValue}
-            setTotalPurchasePrice={setTotalPurchasePrice}
             setHoldingsData={setHoldingsData}
           />
         </div>

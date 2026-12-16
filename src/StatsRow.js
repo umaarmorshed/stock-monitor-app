@@ -1,6 +1,4 @@
-import './StatsRow.css'
 import Swal from 'sweetalert2';
-import StockSVG from './stock.svg'
 import { db } from './firebase_db';
 import firebase from 'firebase/compat/app';
 import 'firebase/compat/auth';
@@ -24,7 +22,7 @@ function StatsRow(props) {
   
   let userId;
 
-  const percentage = ((props.price - props.openPrice)/props.openPrice) * 100;
+  const percentage = props.openPrice > 0 ? (props.price / props.openPrice - 1) * 100 : null;
   const isPositive = percentage >= 0;
   let new_shares = 0;   // Initialize new_shares with 0
   let shares_to_sell = 0;
@@ -523,30 +521,26 @@ function StatsRow(props) {
   }
 
   return (
-    <div className="row">
-        <div className='buy_button_container'>
-          {!props.shares &&
-            <button id='buy_button' className='button-37' disabled={!Number.isFinite(props.price)} onClick={buyStock}>Buy</button>
-          }
-          {props.shares > 0 &&
-            <button id='sell_button' className='button-37' disabled={!Number.isFinite(props.price)} onClick={sellStock}>Sell</button>
-          }
-        </div>
-        <div className="row_intro" >
-            <h1><button type="button" className="stock-chart-button" onClick={() => OnSetOnStockRowClick(props.name)}>{props.name}</button></h1>
-            <p>{props.shares && 
-              (props.shares + " Shares")
-            }</p>
-        </div>
-        <div className="row_chart">
-            <img src={StockSVG} height={16}/>
-        </div>
-        <div className="row_numbers">
-            <p className="row_price">{Number.isFinite(props.price) ? `${props.price.toFixed(2)}` : 'Unavailable'}</p>
-            <p className="row_percentage" style={{ color: isPositive ? '#5AC53B' : 'red' }}> {Number.isFinite(props.price) && Number.isFinite(percentage) ? `${percentage.toFixed(2)}%` : '—'}</p>
-        </div>
+    <div className="row portfolio-stock-row">
+      <button type="button" className="stock-chart-button" aria-pressed={props.selected}
+        onClick={() => OnSetOnStockRowClick(props.name)}>
+        <span className="stock-symbol">
+          <strong>{props.name}</strong>
+          {props.shares > 0 && <small>{props.shares} shares</small>}
+        </span>
+        <span className="stock-price">
+          <strong>{Number.isFinite(props.price) ? `${props.price.toFixed(2)}` : '—'}</strong>
+          {Number.isFinite(percentage) && <small className={isPositive ? 'positive' : 'negative'}>
+            {percentage > 0 ? '+' : ''}{percentage.toFixed(2)}%
+          </small>}
+        </span>
+      </button>
+      <button type="button" className="stock-trade-button" disabled={!Number.isFinite(props.price)}
+        onClick={props.shares > 0 ? sellStock : buyStock} aria-label={`${props.shares > 0 ? 'Sell' : 'Buy'} ${props.name}`}>
+        {props.shares > 0 ? 'Sell' : 'Buy'}
+      </button>
     </div>
-  )
+  );
 }
 
-export default StatsRow
+export default StatsRow;
