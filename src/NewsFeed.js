@@ -15,7 +15,7 @@ function NewsFeed(props) {
   const { TotalPurchasePrice } = props;
 
   const [chartTitle, setChartTitle] = useState("");   // initialise with empty string
-  const [activeButton, setActiveButton] = useState(0);
+  const activeButton = onStockRowClick ? ['1', 'D', 'W', 'M', 'Y'].indexOf(timeLineButtonActiveClick) + 1 : 0;
 
   const OverallProfitOrLoss = ((TotalHoldingsValue - TotalPurchasePrice)/ TotalPurchasePrice) * 100;
   const isPositive = OverallProfitOrLoss >= 0;
@@ -49,7 +49,7 @@ function NewsFeed(props) {
               )}
               {/* +/-Profit/Loss in $ +/-(Profit/Loss in %) Today*/}
               {/* <p className="protfit_loss_percentage" style={{ color: isPositive ? '#5AC53B' : 'red' }}> {Number(OverallProfitOrLoss).toFixed(2)}%</p> */}
-              {!isNaN(OverallProfitOrLoss) && (
+              {TotalHoldingsValue > 0 && Number.isFinite(OverallProfitOrLoss) && (
                 <p className="profit_loss_percentage" style={{ color: isPositive ? '#5AC53B' : 'red' }}>
                   {Number(OverallProfitOrLoss).toFixed(2)}%   <span style={{ color: '#ffffff' }}>Today</span>
                 </p>
@@ -58,18 +58,14 @@ function NewsFeed(props) {
 
             <div className='newsfeed_chart'>
               <LineGraph 
-                lineChartData={props.graphData} 
                 onStockRowClick={onStockRowClick} 
                 setChartTitle={setChartTitle}
                 timeLineButtonActiveClick={timeLineButtonActiveClick}
-                setTimeLineButtonActiveClick={setTimeLineButtonActiveClick}
-                setActiveButton={setActiveButton}
               />
               <TimeLine 
                 chartTitle={chartTitle} 
                 setTimeLineButtonActiveClick={setTimeLineButtonActiveClick}
                 activeButton={activeButton}
-                setActiveButton={setActiveButton}
               />
             </div>
           </div>
